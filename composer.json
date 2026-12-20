@@ -11,7 +11,7 @@
             "role": "lead"
         }
     ],
-    "time": "2026-06-27",
+    "time": "2026-12-19",
     "repositories": [],
     "require-dev": {},
     "suggest": {},
@@ -33,7 +33,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-FRAMEWORK_6_0": "2.x-dev"
+            "dev-FRAMEWORK_6_1": "2.x-dev"
         }
     }
 }
