@@ -3,11 +3,7 @@
          bootstrap="vendor/autoload.php"
          colors="true"
          xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/13.0/phpunit.xsd">
-  <coverage>
-    <report>
-      <text outputFile="php://stdout" showOnlySummary="false"/>
-    </report>
-  </coverage>
+  <coverage/>
   <source>
     <include>
       <directory suffix=".php">lib</directory>
