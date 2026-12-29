@@ -24,6 +24,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class ConformanceTest extends TestCase
 {
     public function testPunycodeDeclaresLegacyConversionOnly(): void

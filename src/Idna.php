@@ -95,8 +95,7 @@ class Idna
     public function validate(
         string $domain,
         RootDotPolicy $rootDots = RootDotPolicy::Reject,
-    ): IdnaValidationResult
-    {
+    ): IdnaValidationResult {
         $validator = $this->validator;
         if ($validator === null && $this->backend instanceof StrictValidationInterface) {
             $validator = $this->backend;
@@ -250,8 +249,7 @@ class Idna
     public function assertValid(
         string $domain,
         RootDotPolicy $rootDots = RootDotPolicy::Reject,
-    ): void
-    {
+    ): void {
         $result = $this->validate($domain, $rootDots);
         if ($result->isValid()) {
             return;
