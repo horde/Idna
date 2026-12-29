@@ -1,18 +1,19 @@
 <?php
 
-declare(strict_types=1);
-
 /**
- * Copyright 2014-2026 Horde LLC (http://www.horde.org/)
+ * Copyright 2014-2026 The Horde Project (https://www.horde.org/)
  *
- * See the enclosed file LICENSE for license information (BSD). If you
- * did not receive this file, see http://www.horde.org/licenses/bsd.
+ * See the enclosed file LICENSE for license information (BSD-2-Clause). If you
+ * did not receive this file, see https://www.horde.org/licenses/bsd.
  *
+ * @author   Ralf Lang <ralf.lang@horde.org>
  * @author   Michael Slusarz <slusarz@horde.org>
  * @category Horde
- * @license  http://www.horde.org/licenses/bsd BSD
+ * @license  https://www.horde.org/licenses/bsd BSD-2-Clause
  * @package  Idna
  */
+
+declare(strict_types=1);
 
 namespace Horde\Idna;
 

@@ -1,27 +1,29 @@
 <?php
 
-declare(strict_types=1);
-
 /**
  * Copyright 2014-2026 TrueServer B.V.
- * Copyright 2015-2026 Horde LLC (http://www.horde.org/)
+ * Copyright 2015-2026 The Horde Project (https://www.horde.org/)
  *
- * See the enclosed file LICENSE for license information (BSD). If you
- * did not receive this file, see http://www.horde.org/licenses/bsd.
+ * See the enclosed file LICENSE for license information (BSD-2-Clause). If you
+ * did not receive this file, see https://www.horde.org/licenses/bsd.
  *
+ * @author   Ralf Lang <ralf.lang@horde.org>
  * @author   Renan Gonçalves <renan.saddam@gmail.com>
  * @author   Michael Slusarz <slusarz@horde.org>
  * @category Horde
- * @license  http://www.horde.org/licenses/bsd BSD
+ * @license  https://www.horde.org/licenses/bsd BSD-2-Clause
  * @package  Idna
  * @link     http://tools.ietf.org/html/rfc3492
  */
 
+declare(strict_types=1);
+
 namespace Horde\Idna\Backend;
 
+use Horde\Idna\Capability;
 use Horde\Util\HordeString;
 
-class Punycode implements BackendInterface
+class Punycode implements BackendInterface, CapabilityProviderInterface
 {
     private const int BASE         = 36;
     private const int TMIN         = 1;
@@ -49,6 +51,13 @@ class Punycode implements BackendInterface
         'y' => 24, 'z' => 25, '0' => 26, '1' => 27, '2' => 28, '3' => 29,
         '4' => 30, '5' => 31, '6' => 32, '7' => 33, '8' => 34, '9' => 35,
     ];
+
+    public function capabilities(): array
+    {
+        return [
+            Capability::LegacyConversion,
+        ];
+    }
 
     public function encode(string $domain): string
     {
