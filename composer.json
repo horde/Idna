@@ -11,10 +11,21 @@
             "role": "lead"
         }
     ],
-    "time": "2026-12-19",
+    "keywords": [
+        "idna",
+        "utf-8"
+    ],
+    "time": "2026-12-29",
     "repositories": [],
+    "require": {
+        "php": "^8.3",
+        "horde/exception": "^3",
+        "horde/util": "^3"
+    },
     "require-dev": {},
-    "suggest": {},
+    "suggest": {
+        "ext-intl": "*"
+    },
     "autoload": {
         "psr-0": {
             "Horde_Idna": "lib/"
@@ -29,7 +40,9 @@
         }
     },
     "config": {
-        "allow-plugins": {}
+        "allow-plugins": {
+            "horde/horde-installer-plugin": false
+        }
     },
     "extra": {
         "branch-alias": {
