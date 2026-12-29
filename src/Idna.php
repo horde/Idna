@@ -22,6 +22,7 @@ use Horde\Idna\Backend\CapabilityProviderInterface;
 use Horde\Idna\Backend\Intl;
 use Horde\Idna\Backend\Punycode;
 use Horde\Idna\Backend\StrictValidationInterface;
+use Horde\Idna\Validator\Intl as IntlValidator;
 
 class Idna
 {
@@ -35,6 +36,10 @@ class Idna
         $backend = extension_loaded('intl')
             ? new Intl()
             : new Punycode();
+
+        if ($validator === null && extension_loaded('intl')) {
+            $validator = new IntlValidator();
+        }
 
         return new self($backend, $validator);
     }
