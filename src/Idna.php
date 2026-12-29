@@ -26,6 +26,9 @@ use Horde\Idna\Validator\Intl as IntlValidator;
 
 class Idna
 {
+    public const int DNS_LABEL_MAX_OCTETS = 63;
+    public const int DNS_DOMAIN_MAX_OCTETS = 255;
+
     public function __construct(
         private readonly BackendInterface $backend,
         private readonly ?StrictValidatorInterface $validator = null,
@@ -118,6 +121,130 @@ class Idna
     }
 
     /**
+     * Validate an internationalized domain.
+     */
+    public function validateDomain(
+        string $domain,
+        RootDotPolicy $rootDots = RootDotPolicy::Reject,
+    ): IdnaValidationResult {
+        return $this->validate($domain, $rootDots);
+    }
+
+    /**
+     * Validate and return the A-label form used for DNS operations.
+     *
+     * The result retains the original display form in input() and returns the
+     * DNS form in ascii(). Length limits are measured in octets.
+     */
+    public function normalizeForDns(
+        string $domain,
+        RootDotPolicy $rootDots = RootDotPolicy::Reject,
+    ): IdnaValidationResult {
+        return $this->validateDomain($domain, $rootDots);
+    }
+
+    /**
+     * Validate an ASCII EHLO/LHLO hostname.
+     *
+     * Hostname labels are limited to 63 octets and the complete hostname to
+     * 255 octets. Rejects trailing root dots.
+     */
+    public function validateAsciiHostname(string $hostname): IdnaValidationResult
+    {
+        if ($hostname === '') {
+            return $this->invalidHostname(
+                $hostname,
+                DiagnosticCategory::EmptyLabel,
+                'Hostname contains an empty label',
+            );
+        }
+
+        if (preg_match('//u', $hostname) !== 1) {
+            return $this->invalidHostname(
+                $hostname,
+                DiagnosticCategory::InvalidUtf8,
+                'Hostname is not valid UTF-8',
+            );
+        }
+
+        if (preg_match('/[^\x00-\x7F]/', $hostname) === 1) {
+            return $this->invalidHostname(
+                $hostname,
+                DiagnosticCategory::InvalidCodePoint,
+                'Hostname contains a non-ASCII code point',
+            );
+        }
+
+        if (strlen($hostname) > self::DNS_DOMAIN_MAX_OCTETS) {
+            return $this->invalidHostname(
+                $hostname,
+                DiagnosticCategory::DomainTooLong,
+                'Hostname exceeds 255 octets',
+            );
+        }
+
+        foreach (explode('.', $hostname) as $label) {
+            if ($label === '') {
+                return $this->invalidHostname(
+                    $hostname,
+                    DiagnosticCategory::EmptyLabel,
+                    'Hostname contains an empty label',
+                );
+            }
+
+            if (strlen($label) > self::DNS_LABEL_MAX_OCTETS) {
+                return $this->invalidHostname(
+                    $hostname,
+                    DiagnosticCategory::LabelTooLong,
+                    'Hostname label exceeds 63 octets',
+                );
+            }
+
+            if (
+                preg_match(
+                    '/\A[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\z/D',
+                    $label,
+                ) !== 1
+            ) {
+                $category = str_starts_with($label, '-')
+                    || str_ends_with($label, '-')
+                    ? DiagnosticCategory::InvalidHyphenPlacement
+                    : DiagnosticCategory::InvalidCodePoint;
+
+                return $this->invalidHostname(
+                    $hostname,
+                    $category,
+                    'Hostname contains an invalid label',
+                );
+            }
+        }
+
+        $normalized = strtolower($hostname);
+
+        return new IdnaValidationResult(
+            $hostname,
+            true,
+            $normalized,
+            $normalized,
+        );
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function assertValidAsciiHostname(string $hostname): void
+    {
+        $result = $this->validateAsciiHostname($hostname);
+        if ($result->isValid()) {
+            return;
+        }
+
+        throw new Exception(
+            $result->diagnostics()[0]?->message ?? 'Invalid ASCII hostname',
+        );
+    }
+
+    /**
      * @throws Exception
      */
     public function assertValid(
@@ -136,5 +263,19 @@ class Idna
         }
 
         throw new Exception($diagnostic?->message ?? 'Invalid domain');
+    }
+
+    private function invalidHostname(
+        string $hostname,
+        DiagnosticCategory $category,
+        string $message,
+    ): IdnaValidationResult {
+        return new IdnaValidationResult(
+            $hostname,
+            false,
+            null,
+            null,
+            [new Diagnostic($category, $message)],
+        );
     }
 }

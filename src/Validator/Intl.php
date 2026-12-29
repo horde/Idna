@@ -18,6 +18,7 @@ namespace Horde\Idna\Validator;
 
 use Horde\Idna\Diagnostic;
 use Horde\Idna\DiagnosticCategory;
+use Horde\Idna\Idna;
 use Horde\Idna\IdnaValidationResult;
 use Horde\Idna\RootDotPolicy;
 use Horde\Idna\StrictValidatorInterface;
@@ -110,14 +111,14 @@ class Intl implements StrictValidatorInterface
 
         if (
             preg_match('/\A[\x00-\x7F]*\z/D', $domain) === 1
-            && strlen($domain) > 255
+            && strlen($domain) > Idna::DNS_DOMAIN_MAX_OCTETS
         ) {
             return $this->invalid(
                 $domain,
                 [
                     new Diagnostic(
                         DiagnosticCategory::DomainTooLong,
-                        'Encoded domain exceeds 255 octets',
+                        'Encoded domain exceeds ' . Idna::DNS_DOMAIN_MAX_OCTETS . ' octets',
                     ),
                 ],
             );
@@ -157,26 +158,26 @@ class Intl implements StrictValidatorInterface
             array_pop($asciiLabels);
         }
 
-        if (strlen($ascii) > 255) {
+        if (strlen($ascii) > Idna::DNS_DOMAIN_MAX_OCTETS) {
             return $this->invalid(
                 $domain,
                 [
                     new Diagnostic(
                         DiagnosticCategory::DomainTooLong,
-                        'Encoded domain exceeds 255 octets',
+                        'Encoded domain exceeds ' . Idna::DNS_DOMAIN_MAX_OCTETS . ' octets',
                     ),
                 ],
             );
         }
 
         foreach ($asciiLabels as $label) {
-            if (strlen($label) > 63) {
+            if (strlen($label) > Idna::DNS_LABEL_MAX_OCTETS) {
                 return $this->invalid(
                     $domain,
                     [
                         new Diagnostic(
                             DiagnosticCategory::LabelTooLong,
-                            'Encoded label exceeds 63 octets',
+                            'Encoded label exceeds ' . Idna::DNS_LABEL_MAX_OCTETS . ' octets',
                         ),
                     ],
                 );
