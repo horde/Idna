@@ -21,10 +21,10 @@ state:
   api: alpha
 license:
   identifier: BSD-2-Clause
-  uri: http://www.horde.org/licenses/bsd
-Bdependencies:
+  uri: https://www.horde.org/licenses/bsd
+dependencies:
   required:
-    php: ^8
+    php: ^8.3
     composer:
       horde/exception: ^3
       horde/util: ^3
@@ -32,8 +32,8 @@ Bdependencies:
     ext:
       intl: '*'
 vendor: horde
-keywords: null
-ci-platform:
-  '8.6': not resolvable
+keywords:
+  - idna
+  - utf-8
 ci-platform-flags:
   needs_installer_plugin: false
